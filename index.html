@@ -178,7 +178,7 @@
       <h2 style="padding-left:10px; padding-right:10px;">Trip Sheet — Phoenix Bay ⇄ Bambooflat</h2>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Time</th><th>Vessel</th><th>Pax</th><th>2W</th><th>3W</th><th>3(WL)</th><th>4W</th><th>4(WL)</th><th>Cargo</th><th>Remarks</th></tr></thead>
+          <thead><tr><th>Time</th><th>Vessel</th><th>Pax</th><th>2W</th><th>3W</th><th>3(WL)</th><th>4W</th><th>4(WL)</th><th>Cargo</th><th>Govt Veh</th><th>Online Tkt (4W)</th><th>Remarks</th></tr></thead>
           <tbody id="tripBody"></tbody>
           <tfoot><tr class="grand-row" id="grandTotalRow"></tr></tfoot>
         </table>
@@ -373,7 +373,7 @@ function autosaveDraft(){
 }
 
 function todayStr(){ return new Date().toISOString().slice(0,10); }
-function blankRow(time, vessel){ return {time, vessel, pax:0,c2w:0,c3w:0,c3wl:0,c4w:0,c4wl:0,cargo:0,remarks:''}; }
+function blankRow(time, vessel){ return {time, vessel, pax:0,c2w:0,c3w:0,c3wl:0,c4w:0,c4wl:0,cargo:0,govt:0,online:0,remarks:''}; }
 function blankDenom(){ const d={}; RATES.forEach(r=>d[r]=[]); return d; }
 
 function newDraft(date, shift, vessel, route, staff){
@@ -590,6 +590,8 @@ function renderTripTable(){
       <td><input type="number" min="0" value="${r.c4w||''}" placeholder="0" oninput="onRowInput('${kind}',${i},'c4w',this.value)"></td>
       <td><input type="number" min="0" value="${r.c4wl||''}" placeholder="0" oninput="onRowInput('${kind}',${i},'c4wl',this.value)"></td>
       <td><input type="number" min="0" value="${r.cargo||''}" placeholder="0" oninput="onRowInput('${kind}',${i},'cargo',this.value)"></td>
+      <td><input type="number" min="0" value="${r.govt||''}" placeholder="0" oninput="onRowInput('${kind}',${i},'govt',this.value)"></td>
+      <td><input type="number" min="0" value="${r.online||''}" placeholder="0" oninput="onRowInput('${kind}',${i},'online',this.value)"></td>
       <td><input type="text" value="${r.remarks}" oninput="onRowInput('${kind}',${i},'remarks',this.value)"></td>
     </tr>`;
   }).join('');
@@ -733,7 +735,7 @@ function totalRowHTML(label, rows, span2=false){
   return `<td colspan="2">${label}</td>
     <td>${sumCol(rows,'pax')}</td><td>${sumCol(rows,'c2w')}</td><td>${sumCol(rows,'c3w')}</td>
     <td>${sumCol(rows,'c3wl')}</td><td>${sumCol(rows,'c4w')}</td><td>${sumCol(rows,'c4wl')}</td>
-    <td>${sumCol(rows,'cargo')}</td><td></td>`;
+    <td>${sumCol(rows,'cargo')}</td><td>${sumCol(rows,'govt')}</td><td>${sumCol(rows,'online')}</td><td></td>`;
 }
 
 function updateTotals(){
@@ -1248,10 +1250,10 @@ function exportMonthCSV(){
 function tripTableHTML(title, rows){
   return `<div class="p-sec-title">${title}</div>
   <table>
-    <thead><tr><th>Time</th><th>Vessel</th><th>Pax</th><th>2W</th><th>3W</th><th>3(WL)</th><th>4W</th><th>4(WL)</th><th>Cargo</th><th>Remarks</th></tr></thead>
+    <thead><tr><th>Time</th><th>Vessel</th><th>Pax</th><th>2W</th><th>3W</th><th>3(WL)</th><th>4W</th><th>4(WL)</th><th>Cargo</th><th>Govt Veh</th><th>Online Tkt (4W)</th><th>Remarks</th></tr></thead>
     <tbody>
-      ${rows.map(r=>`<tr><td>${r.time}${r.loc?` (${r.loc})`:''}</td><td>${r.vessel}</td><td>${r.pax}</td><td>${r.c2w}</td><td>${r.c3w}</td><td>${r.c3wl}</td><td>${r.c4w}</td><td>${r.c4wl}</td><td>${r.cargo}</td><td>${r.remarks||''}</td></tr>`).join('')}
-      <tr class="p-total"><td colspan="2">Total</td><td>${sumCol(rows,'pax')}</td><td>${sumCol(rows,'c2w')}</td><td>${sumCol(rows,'c3w')}</td><td>${sumCol(rows,'c3wl')}</td><td>${sumCol(rows,'c4w')}</td><td>${sumCol(rows,'c4wl')}</td><td>${sumCol(rows,'cargo')}</td><td></td></tr>
+      ${rows.map(r=>`<tr><td>${r.time}${r.loc?` (${r.loc})`:''}</td><td>${r.vessel}</td><td>${r.pax}</td><td>${r.c2w}</td><td>${r.c3w}</td><td>${r.c3wl}</td><td>${r.c4w}</td><td>${r.c4wl}</td><td>${r.cargo}</td><td>${r.govt||''}</td><td>${r.online||''}</td><td>${r.remarks||''}</td></tr>`).join('')}
+      <tr class="p-total"><td colspan="2">Total</td><td>${sumCol(rows,'pax')}</td><td>${sumCol(rows,'c2w')}</td><td>${sumCol(rows,'c3w')}</td><td>${sumCol(rows,'c3wl')}</td><td>${sumCol(rows,'c4w')}</td><td>${sumCol(rows,'c4wl')}</td><td>${sumCol(rows,'cargo')}</td><td>${sumCol(rows,'govt')}</td><td>${sumCol(rows,'online')}</td><td></td></tr>
     </tbody>
   </table>`;
 }
